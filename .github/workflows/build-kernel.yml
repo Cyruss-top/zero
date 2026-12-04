@@ -125,6 +125,11 @@ jobs:
           for archive in *.ko.zip; do
             sha256sum "$archive" > "$archive.sha256"
           done
+          for module in modules/*.ko; do
+            base="$(basename "$module")"
+            cp "$module" "$base"
+            sha256sum "$base" > "$base.sha256"
+          done
 
       - name: Upload pull request kernel archives
         if: github.event_name == 'pull_request'
@@ -132,6 +137,7 @@ jobs:
         with:
           name: zero-kernel-modules
           path: |
+            out/*.ko
             out/*.ko.zip
             out/*.ko.zip.sha256
           if-no-files-found: error
@@ -169,6 +175,7 @@ jobs:
         run: |
           set -euo pipefail
           files=(
+            out/*.ko
             out/*.ko.zip
             out/*.ko.zip.sha256
           )
