@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p out
-          output="dfm-${KMI}.ko"
+          output="dfm${KMI}.ko"
           cp dvr0.ko "out/$output"
           llvm-strip --strip-debug "out/$output"
           test -s "out/$output"
@@ -80,8 +80,8 @@ jobs:
         with:
           name: zero-kernel-${{ matrix.kmi }}
           path: |
-            out/dfm-${{ matrix.kmi }}.ko
-            out/dfm-${{ matrix.kmi }}.ko.sha256
+            out/dfm${{ matrix.kmi }}.ko
+            out/dfm${{ matrix.kmi }}.ko.sha256
           if-no-files-found: error
           retention-days: 30
 
@@ -105,7 +105,7 @@ jobs:
           set -euo pipefail
           cd out/modules
           for kmi in android12-5.10 android13-5.15 android14-6.1 android15-6.6 android16-6.12 android17-6.18; do
-            sha256sum --check "dfm-$kmi.ko.sha256"
+            sha256sum --check "dfm$kmi.ko.sha256"
           done
 
       - name: Compress kernel release assets
