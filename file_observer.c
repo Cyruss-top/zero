@@ -528,7 +528,7 @@ long z_file_observer_open(struct file *owner, void __user *arg)
     }
     /* Keep the zero client alive until the last observer closes. */
     observer->owner = get_file(owner);
-    file = anon_inode_getfile("[dvr0-file-observer]", &observer_fops, observer,
+    file = anon_inode_getfile("[dfm-file-observer]", &observer_fops, observer,
                              O_RDONLY | O_CLOEXEC);
     if (IS_ERR(file)) {
         put_unused_fd(fd);

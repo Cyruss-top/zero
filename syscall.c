@@ -1,7 +1,7 @@
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
 #ifndef __aarch64__
-#error "dvr0 kernel module requires ARM64"
+#error "dfm kernel module requires ARM64"
 #endif
 
 #include <linux/atomic.h>

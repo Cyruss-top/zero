@@ -1,4 +1,4 @@
-MODULE_NAME = dvr0
+MODULE_NAME = dfm
 $(MODULE_NAME)-objs := main.o mem.o process_mem.o touch.o touch_v2.o syscall.o kgsl.o z_hwb.o udp_capture.o file_io.o file_observer.o sf_groups.o sf_avc.o futex.o module_sysfs.o
 obj-m := $(MODULE_NAME).o
 

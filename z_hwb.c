@@ -16,7 +16,7 @@
  */
 
 #ifndef __aarch64__
-#error "dvr0 kernel module requires ARM64"
+#error "dfm kernel module requires ARM64"
 #endif
 
 #include <linux/bitmap.h>
@@ -1688,7 +1688,7 @@ static int z_hwb_hooks_remove_locked(void)
         /* The session file can close even if a hook remains reachable. */
         __module_get(THIS_MODULE);
         g_hwb_cleanup_pinned = true;
-        pr_err("dvr0: hardware breakpoint cleanup failed: %d\n", ret);
+        pr_err("dfm: hardware breakpoint cleanup failed: %d\n", ret);
     } else if (!ret && g_hwb_cleanup_pinned) {
         g_hwb_cleanup_pinned = false;
         module_put(THIS_MODULE);

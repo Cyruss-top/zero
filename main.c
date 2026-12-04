@@ -42,7 +42,7 @@
 
 MODULE_LICENSE("GPL");
 MODULE_AUTHOR("Zex");
-MODULE_DESCRIPTION("dvr0 kernel module");
+MODULE_DESCRIPTION("dfm kernel module");
 
 static DEFINE_SPINLOCK(g_install_lock);
 static bool g_accept_installs;
@@ -220,7 +220,7 @@ int install_fd_to_user(int __user *outp)
     if (fd < 0)
         goto copy_result;
 
-    filp = anon_inode_getfile("[dvr0]", &drv_fops, NULL,
+    filp = anon_inode_getfile("[dfm]", &drv_fops, NULL,
                               O_RDWR | O_CLOEXEC);
     if (IS_ERR(filp)) {
         put_unused_fd(fd);
@@ -520,7 +520,7 @@ static int __init mod_init(void)
 
     ret = z_file_io_init();
     if (ret < 0) {
-        pr_err("dvr0_file_io_init failed: %d\n", ret);
+        pr_err("dfm_file_io_init failed: %d\n", ret);
         mem_core_exit();
         return ret;
     }
