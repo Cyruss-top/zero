@@ -1,7 +1,7 @@
 #define pr_fmt(fmt) KBUILD_MODNAME ": " fmt
 
 #ifndef __aarch64__
-#error "DFM kernel module requires ARM64"
+#error "zero kernel module requires ARM64"
 #endif
 
 #include <linux/atomic.h>
@@ -620,7 +620,7 @@ out_status:
 long syscall_cpu_clock_set_target(void __user *arg)
 {
     const struct cred *cred = current_cred();
-    struct dfm_cpu_clock_target_req req;
+    struct z_cpu_clock_target_req req;
     struct pid *next = NULL;
     struct pid *old;
     struct task_struct *task;

@@ -18,26 +18,26 @@
 #include <linux/version.h>
 #if __has_include(<linux/fileattr.h>)
 #include <linux/fileattr.h>
-#define DFM_HAVE_FILEATTR_GET 1
+#define Z_HAVE_FILEATTR_GET 1
 #if LINUX_VERSION_CODE >= KERNEL_VERSION(6, 17, 0)
-typedef struct file_kattr dfm_fileattr_t;
+typedef struct file_kattr z_fileattr_t;
 #else
-typedef struct fileattr dfm_fileattr_t;
+typedef struct fileattr z_fileattr_t;
 #endif
 #endif
 
 #include "abi.h"
 #include "file_observer.h"
 
-#define DFM_FILE_OBSERVER_MAX_FILES 256U
+#define Z_FILE_OBSERVER_MAX_FILES 256U
 
-struct dfm_file_observer {
+struct z_file_observer {
     struct task_struct *task;
     struct mm_struct *mm;
     struct file *owner;
     struct mutex lock;
     unsigned int count;
-    struct file *files[DFM_FILE_OBSERVER_MAX_FILES];
+    struct file *files[Z_FILE_OBSERVER_MAX_FILES];
 };
 
 struct observed_file {
@@ -96,8 +96,8 @@ static enum file_seek_profile regular_profile(const struct file *file)
 static int regular_max_size(struct file *file, struct inode *inode,
                             enum file_seek_profile profile, s64 *maximum)
 {
-#ifdef DFM_HAVE_FILEATTR_GET
-    dfm_fileattr_t attributes = {0};
+#ifdef Z_HAVE_FILEATTR_GET
+    z_fileattr_t attributes = {0};
     int error;
 #endif
 
@@ -109,7 +109,7 @@ static int regular_max_size(struct file *file, struct inode *inode,
         *maximum = READ_ONCE(inode->i_sb->s_maxbytes);
         return 0;
     }
-#ifdef DFM_HAVE_FILEATTR_GET
+#ifdef Z_HAVE_FILEATTR_GET
     /* Other ext4 and F2FS profiles use per-inode limits. */
     if (!inode->i_op || !inode->i_op->fileattr_get || !file->f_path.dentry)
         return -EOPNOTSUPP;
@@ -281,9 +281,9 @@ static int observe_file(struct file *file, u32 op, s64 offset,
     const struct file_operations *dma_fops;
     struct inode *inode;
     enum file_seek_profile profile = SEEK_PROFILE_UNKNOWN;
-    bool sparse = op != DFM_FILE_OBSERVER_STAT;
+    bool sparse = op != Z_FILE_OBSERVER_STAT;
     bool seekable;
-    int whence = op == DFM_FILE_OBSERVER_SEEK_DATA ? SEEK_DATA : SEEK_HOLE;
+    int whence = op == Z_FILE_OBSERVER_SEEK_DATA ? SEEK_DATA : SEEK_HOLE;
     int error;
 
     if (READ_ONCE(file->f_mode) & FMODE_PATH) {
@@ -316,7 +316,7 @@ static int observe_file(struct file *file, u32 op, s64 offset,
         size = READ_ONCE(buffer->size);
         if (size > (u64)MAX_LFS_FILESIZE)
             return -EOVERFLOW;
-        state->kind = DFM_FILE_OBSERVER_KIND_DMA_BUF;
+        state->kind = Z_FILE_OBSERVER_KIND_DMA_BUF;
         state->size = state->max_size = (s64)size;
     } else {
         inode = file_inode(file);
@@ -327,7 +327,7 @@ static int observe_file(struct file *file, u32 op, s64 offset,
         profile = regular_profile(file);
         if (profile == SEEK_PROFILE_UNKNOWN)
             return -EOPNOTSUPP;
-        state->kind = DFM_FILE_OBSERVER_KIND_REGULAR;
+        state->kind = Z_FILE_OBSERVER_KIND_REGULAR;
         if (sparse)
             error = regular_seek_position(file, inode, profile, offset, whence,
                                           state, position);
@@ -357,7 +357,7 @@ static int observe_file(struct file *file, u32 op, s64 offset,
     return 0;
 }
 
-static int live_target(const struct dfm_file_observer *observer)
+static int live_target(const struct z_file_observer *observer)
 {
     struct mm_struct *current_mm = READ_ONCE(observer->task->mm);
 
@@ -366,8 +366,8 @@ static int live_target(const struct dfm_file_observer *observer)
     return current_mm == observer->mm ? 0 : -ESTALE;
 }
 
-static int observe_target(struct dfm_file_observer *observer,
-                          struct dfm_file_observer_query_req *req)
+static int observe_target(struct z_file_observer *observer,
+                          struct z_file_observer_query_req *req)
 {
     struct file *(*get_target)(struct task_struct *, unsigned int);
     struct observed_file state = {0};
@@ -411,7 +411,7 @@ static int observe_target(struct dfm_file_observer *observer,
         if (observer->files[index] == target)
             break;
     if (index == observer->count) {
-        if (index == DFM_FILE_OBSERVER_MAX_FILES) {
+        if (index == Z_FILE_OBSERVER_MAX_FILES) {
             error = -E2BIG;
             goto put;
         }
@@ -430,23 +430,23 @@ put:
 
 static long observer_ioctl(struct file *file, unsigned int command, unsigned long arg)
 {
-    struct dfm_file_observer *observer = file->private_data;
-    struct dfm_file_observer_query_req req;
+    struct z_file_observer *observer = file->private_data;
+    struct z_file_observer_query_req req;
     void __user *user = (void __user *)arg;
     int error;
 
     BUILD_BUG_ON(sizeof(req) != 88U);
-    BUILD_BUG_ON(offsetof(struct dfm_file_observer_query_req, out_identity) != 24U);
-    BUILD_BUG_ON(offsetof(struct dfm_file_observer_query_req, out_errno) != 68U);
-    if (command != DFM_FILE_OBSERVER_IOC_QUERY)
+    BUILD_BUG_ON(offsetof(struct z_file_observer_query_req, out_identity) != 24U);
+    BUILD_BUG_ON(offsetof(struct z_file_observer_query_req, out_errno) != 68U);
+    if (command != Z_FILE_OBSERVER_IOC_QUERY)
         return -ENOTTY;
     if (copy_from_user(&req, user, sizeof(req)))
         return -EFAULT;
-    if (req.version != DFM_FILE_OBSERVER_ABI_VERSION || req.reserved0 ||
+    if (req.version != Z_FILE_OBSERVER_ABI_VERSION || req.reserved0 ||
         req.reserved[0] || req.reserved[1] ||
-        (req.op != DFM_FILE_OBSERVER_STAT &&
-         req.op != DFM_FILE_OBSERVER_SEEK_DATA && req.op != DFM_FILE_OBSERVER_SEEK_HOLE) ||
-        (req.op == DFM_FILE_OBSERVER_STAT && req.offset))
+        (req.op != Z_FILE_OBSERVER_STAT &&
+         req.op != Z_FILE_OBSERVER_SEEK_DATA && req.op != Z_FILE_OBSERVER_SEEK_HOLE) ||
+        (req.op == Z_FILE_OBSERVER_STAT && req.offset))
         return -EINVAL;
     req.out_identity = 0;
     req.out_initial_position = req.out_size = req.out_max_size = req.out_position = 0;
@@ -460,7 +460,7 @@ static long observer_ioctl(struct file *file, unsigned int command, unsigned lon
     return copy_to_user(user, &req, sizeof(req)) ? -EFAULT : 0;
 }
 
-static void free_observer(struct dfm_file_observer *observer)
+static void free_observer(struct z_file_observer *observer)
 {
     for (unsigned int index = 0; index < observer->count; ++index)
         fput(observer->files[index]);
@@ -486,10 +486,10 @@ static const struct file_operations observer_fops = {
     .release = observer_release,
 };
 
-long dfm_file_observer_open(struct file *owner, void __user *arg)
+long z_file_observer_open(struct file *owner, void __user *arg)
 {
-    struct dfm_file_observer_open_req req;
-    struct dfm_file_observer *observer;
+    struct z_file_observer_open_req req;
+    struct z_file_observer *observer;
     struct mm_struct *mm;
     struct file *file;
     struct pid *tid;
@@ -498,7 +498,7 @@ long dfm_file_observer_open(struct file *owner, void __user *arg)
     BUILD_BUG_ON(sizeof(req) != 32U);
     if (copy_from_user(&req, arg, sizeof(req)))
         return -EFAULT;
-    if (req.version != DFM_FILE_OBSERVER_ABI_VERSION || req.pid <= 0 ||
+    if (req.version != Z_FILE_OBSERVER_ABI_VERSION || req.pid <= 0 ||
         req.tid <= 0 || req.reserved[0] || req.reserved[1])
         return -EINVAL;
     observer = kzalloc(sizeof(*observer), GFP_KERNEL);
@@ -526,7 +526,7 @@ long dfm_file_observer_open(struct file *owner, void __user *arg)
         error = fd;
         goto free;
     }
-    /* Keep the DFM client alive until the last observer closes. */
+    /* Keep the zero client alive until the last observer closes. */
     observer->owner = get_file(owner);
     file = anon_inode_getfile("[zero-file-observer]", &observer_fops, observer,
                              O_RDONLY | O_CLOEXEC);

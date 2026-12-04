@@ -24,12 +24,12 @@ MODULE_IMPORT_NS("VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver");
 MODULE_IMPORT_NS(VFS_internal_I_am_really_a_filesystem_and_am_NOT_a_driver);
 #endif
 
-#define DFM_FILE_ROOT "/data/adb"
-#define DFM_FILE_PREFIX DFM_FILE_ROOT "/"
-#define DFM_MODEL_ROOT DFM_FILE_ROOT "/model"
-#define DFM_MODEL_PREFIX DFM_MODEL_ROOT "/"
-#define DFM_FILE_WRITE_FLAGS \
-    (DFM_FILE_WRITE_CREATE | DFM_FILE_WRITE_TRUNCATE)
+#define Z_FILE_ROOT "/data/adb"
+#define Z_FILE_PREFIX Z_FILE_ROOT "/"
+#define Z_MODEL_ROOT Z_FILE_ROOT "/model"
+#define Z_MODEL_PREFIX Z_MODEL_ROOT "/"
+#define Z_FILE_WRITE_FLAGS \
+    (Z_FILE_WRITE_CREATE | Z_FILE_WRITE_TRUNCATE)
 
 static struct cred *g_file_cred;
 static DEFINE_MUTEX(g_file_io_lock);
@@ -50,13 +50,13 @@ static bool valid_leaf_name(const char *name)
 /* Writes remain limited to direct /data/adb children. Reads additionally
  * accept exactly one fixed intermediate directory:
  * /data/adb/model/<leaf>. */
-static int validate_path(struct dfm_file_io_req *req, bool writing,
+static int validate_path(struct z_file_io_req *req, bool writing,
                          bool *model_path)
 {
     const char *path;
     const char *name;
-    size_t prefix_len = sizeof(DFM_FILE_PREFIX) - 1;
-    size_t model_prefix_len = sizeof(DFM_MODEL_PREFIX) - 1;
+    size_t prefix_len = sizeof(Z_FILE_PREFIX) - 1;
+    size_t model_prefix_len = sizeof(Z_MODEL_PREFIX) - 1;
 
     if (model_path)
         *model_path = false;
@@ -65,7 +65,7 @@ static int validate_path(struct dfm_file_io_req *req, bool writing,
         return -ENAMETOOLONG;
 
     path = req->path;
-    if (!writing && strncmp(path, DFM_MODEL_PREFIX, model_prefix_len) == 0) {
+    if (!writing && strncmp(path, Z_MODEL_PREFIX, model_prefix_len) == 0) {
         name = path + model_prefix_len;
         if (!valid_leaf_name(name))
             return -EACCES;
@@ -74,7 +74,7 @@ static int validate_path(struct dfm_file_io_req *req, bool writing,
         return 0;
     }
 
-    if (strncmp(path, DFM_FILE_PREFIX, prefix_len) != 0 ||
+    if (strncmp(path, Z_FILE_PREFIX, prefix_len) != 0 ||
         path[prefix_len] == '\0')
         return -EACCES;
 
@@ -90,7 +90,7 @@ static int validate_model_directory(void)
     struct inode *inode;
     int ret = 0;
 
-    directory = filp_open(DFM_MODEL_ROOT,
+    directory = filp_open(Z_MODEL_ROOT,
                           O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC,
                           0);
     if (IS_ERR(directory))
@@ -105,9 +105,9 @@ static int validate_model_directory(void)
     return ret;
 }
 
-static int validate_buffer(const struct dfm_file_io_req *req, bool writing)
+static int validate_buffer(const struct z_file_io_req *req, bool writing)
 {
-    if (req->size > DFM_FILE_IO_MAX)
+    if (req->size > Z_FILE_IO_MAX)
         return -E2BIG;
     if (!writing && req->size == 0)
         return -EINVAL;
@@ -128,16 +128,16 @@ static struct file *open_config_file(const char *path, int flags)
 }
 
 static long copy_result_to_user(void __user *arg,
-                                struct dfm_file_io_req *req)
+                                struct z_file_io_req *req)
 {
     if (copy_to_user(arg, req, sizeof(*req)))
         return -EFAULT;
     return 0;
 }
 
-long dfm_file_read(void __user *arg)
+long z_file_read(void __user *arg)
 {
-    struct dfm_file_io_req req;
+    struct z_file_io_req req;
     const struct cred *old_cred;
     struct file *file = NULL;
     char *buffer = NULL;
@@ -221,9 +221,9 @@ out:
     return copy_result_to_user(arg, &req);
 }
 
-long dfm_file_write(void __user *arg)
+long z_file_write(void __user *arg)
 {
-    struct dfm_file_io_req req;
+    struct z_file_io_req req;
     const struct cred *old_cred;
     struct file *file = NULL;
     char *buffer = NULL;
@@ -239,9 +239,9 @@ long dfm_file_write(void __user *arg)
 
     if (!caller_allowed())
         return -EACCES;
-    if ((req.flags & ~DFM_FILE_WRITE_FLAGS) != 0 || req.reserved != 0)
+    if ((req.flags & ~Z_FILE_WRITE_FLAGS) != 0 || req.reserved != 0)
         return -EINVAL;
-    if ((req.flags & DFM_FILE_WRITE_TRUNCATE) && req.offset != 0)
+    if ((req.flags & Z_FILE_WRITE_TRUNCATE) && req.offset != 0)
         return -EINVAL;
     ret = validate_path(&req, true, NULL);
     if (ret)
@@ -252,9 +252,9 @@ long dfm_file_write(void __user *arg)
     if (!g_file_cred)
         return -ENODEV;
 
-    if (req.flags & DFM_FILE_WRITE_CREATE)
+    if (req.flags & Z_FILE_WRITE_CREATE)
         open_flags |= O_CREAT;
-    if (req.flags & DFM_FILE_WRITE_TRUNCATE)
+    if (req.flags & Z_FILE_WRITE_TRUNCATE)
         open_flags |= O_TRUNC;
 
     if (req.size != 0) {
@@ -315,7 +315,7 @@ out:
     return copy_result_to_user(arg, &req);
 }
 
-int dfm_file_io_init(void)
+int z_file_io_init(void)
 {
     struct cred *cred;
     const char *secctx = "u:r:ksu:s0";
@@ -346,7 +346,7 @@ int dfm_file_io_init(void)
     return 0;
 }
 
-void dfm_file_io_exit(void)
+void z_file_io_exit(void)
 {
     if (g_file_cred) {
         put_cred(g_file_cred);

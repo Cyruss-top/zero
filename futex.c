@@ -109,7 +109,7 @@ static struct futex_context *open_context(struct file *owner, pid_t pid)
     return context;
 }
 
-void dfm_futex_release(struct file *owner)
+void z_futex_release(struct file *owner)
 {
     struct futex_context *context;
     mutex_lock(&contexts_lock);
@@ -177,11 +177,11 @@ static bool same_process(struct futex_context *context,struct task_struct *task)
 static bool wait_matches(const unsigned long args[6],u64 address,u32 bitset)
 {
     u32 operation=(u32)args[1],command=operation&127U;
-    if(!(operation&DFM_FUTEX_PRIVATE_FLAG)||(operation&~0x1ffU)||
-       (command!=DFM_FUTEX_WAIT&&command!=DFM_FUTEX_WAIT_BITSET)||
+    if(!(operation&Z_FUTEX_PRIVATE_FLAG)||(operation&~0x1ffU)||
+       (command!=Z_FUTEX_WAIT&&command!=Z_FUTEX_WAIT_BITSET)||
        futex_address(args[0])!=address)
         return false;
-    return command==DFM_FUTEX_WAIT||((u32)args[5]&bitset)!=0;
+    return command==Z_FUTEX_WAIT||((u32)args[5]&bitset)!=0;
 }
 
 /* A successful sample is bracketed by identical wait_task_inactive cookies.
@@ -191,7 +191,7 @@ static bool wait_matches(const unsigned long args[6],u64 address,u32 bitset)
  * Return 1 for a sample, 0 for a non-matching task, negative for a matching
  * candidate whose state could not be proved. */
 static int sample_waiter(struct futex_context *context,struct task_struct *task,
-                         u64 address,u32 bitset,struct dfm_futex_thread *out)
+                         u64 address,u32 bitset,struct z_futex_thread *out)
 {
     struct pt_regs regs;
     unsigned long args[6],before,after,wchan;
@@ -270,10 +270,10 @@ out:
 }
 
 static int collect_waiters(struct futex_context *context,u64 address,u32 operation,
-                        u32 bitset,struct dfm_futex_thread *out,u32 capacity,u32 *count)
+                        u32 bitset,struct z_futex_thread *out,u32 capacity,u32 *count)
 {
     struct task_struct **tasks,*task;
-    struct dfm_futex_thread *sample;
+    struct z_futex_thread *sample;
     unsigned total=0,i;
     u32 command=operation&127U;
     int error=0;
@@ -281,9 +281,9 @@ static int collect_waiters(struct futex_context *context,u64 address,u32 operati
     if(!count||!out||!capacity||capacity>KD_FUTEX_OUTPUT_LIMIT)return -EINVAL;
     memset(out,0,capacity*sizeof(*out));
     if(!context_alive(context))return -ESRCH;
-    if(!(operation&DFM_FUTEX_PRIVATE_FLAG)||(operation&~0xffU)||
-       (command!=DFM_FUTEX_WAKE&&command!=DFM_FUTEX_WAKE_BITSET))return -EOPNOTSUPP;
-    if(command==DFM_FUTEX_WAKE)bitset=DFM_FUTEX_BITSET_MATCH_ANY;
+    if(!(operation&Z_FUTEX_PRIVATE_FLAG)||(operation&~0xffU)||
+       (command!=Z_FUTEX_WAKE&&command!=Z_FUTEX_WAKE_BITSET))return -EOPNOTSUPP;
+    if(command==Z_FUTEX_WAKE)bitset=Z_FUTEX_BITSET_MATCH_ANY;
     if(!bitset)return -EINVAL;
     address=futex_address(address);
     if(!address||(address&3)||address>=TASK_SIZE_64)return -EINVAL;
@@ -317,16 +317,16 @@ done:
     return error;
 }
 
-long dfm_futex_waiters(struct file *owner, void __user *arg)
+long z_futex_waiters(struct file *owner, void __user *arg)
 {
-    struct dfm_futex_waiters_req req;
-    struct dfm_futex_thread *threads;
+    struct z_futex_waiters_req req;
+    struct z_futex_thread *threads;
     struct futex_context *context;
     int error;
     if (!arg || copy_from_user(&req, arg, sizeof(req))) return -EFAULT;
-    if (req.version != DFM_FUTEX_ABI_VERSION || req.pid <= 0 ||
+    if (req.version != Z_FUTEX_ABI_VERSION || req.pid <= 0 ||
         req.reserved[0] || req.reserved[1] || !req.out_threads ||
-        !req.capacity || req.capacity > DFM_FUTEX_MAX_THREADS) return -EINVAL;
+        !req.capacity || req.capacity > Z_FUTEX_MAX_THREADS) return -EINVAL;
     if (!access_ok(u64_to_user_ptr(req.out_threads),
                    req.capacity * sizeof(*threads))) return -EFAULT;
     threads = kcalloc(req.capacity, sizeof(*threads), GFP_KERNEL);
@@ -345,17 +345,17 @@ long dfm_futex_waiters(struct file *owner, void __user *arg)
     return error;
 }
 
-long dfm_futex_validate(struct file *owner, void __user *arg)
+long z_futex_validate(struct file *owner, void __user *arg)
 {
-    struct dfm_futex_validate_req req;
-    struct dfm_futex_thread *sample, *snapshot;
+    struct z_futex_validate_req req;
+    struct z_futex_thread *sample, *snapshot;
     struct futex_context *context;
     struct task_struct *task = NULL;
     struct pid *pid;
     u32 command, bitset;
     int error;
     if (!arg || copy_from_user(&req, arg, sizeof(req))) return -EFAULT;
-    if (req.version != DFM_FUTEX_ABI_VERSION || req.pid <= 0 ||
+    if (req.version != Z_FUTEX_ABI_VERSION || req.pid <= 0 ||
         req.reserved[0] || req.reserved[1] || !req.snapshot) return -EINVAL;
     snapshot = memdup_user(u64_to_user_ptr(req.snapshot), sizeof(*snapshot));
     if (IS_ERR(snapshot)) return PTR_ERR(snapshot);
@@ -379,7 +379,7 @@ long dfm_futex_validate(struct file *owner, void __user *arg)
         error = -ESTALE; goto unlock;
     }
     command = (u32)snapshot->args[1] & 127U;
-    bitset = command == DFM_FUTEX_WAIT_BITSET ? (u32)snapshot->args[5] : DFM_FUTEX_BITSET_MATCH_ANY;
+    bitset = command == Z_FUTEX_WAIT_BITSET ? (u32)snapshot->args[5] : Z_FUTEX_BITSET_MATCH_ANY;
     error = sample_waiter(context, task, futex_address(snapshot->args[0]), bitset, sample);
     if (error >= 0) error = error == 1 && !memcmp(snapshot, sample, sizeof(*sample)) ? 0 : -EAGAIN;
 unlock:
@@ -391,15 +391,15 @@ free_snapshot:
     return error;
 }
 
-long dfm_capabilities(void __user *arg)
+long z_capabilities(void __user *arg)
 {
-    struct dfm_capabilities_req req;
+    struct z_capabilities_req req;
     if (!arg || copy_from_user(&req, arg, sizeof(req))) return -EFAULT;
-    if (req.abi_version != DFM_CAPABILITIES_ABI_VERSION ||
+    if (req.abi_version != Z_CAPABILITIES_ABI_VERSION ||
         req.reserved[0] || req.reserved[1]) return -EINVAL;
-    req.out_abi_version = DFM_CAPABILITIES_ABI_VERSION;
-    req.out_features = DFM_CAP_REQUIRED | DFM_CAP_FILE_OBSERVER;
-    if (dfm_sf_avc_ready())
-        req.out_features |= DFM_CAP_SF_AVC_BYPASS | DFM_CAP_SF_NETD_SOCKET;
+    req.out_abi_version = Z_CAPABILITIES_ABI_VERSION;
+    req.out_features = Z_CAP_REQUIRED | Z_CAP_FILE_OBSERVER;
+    if (z_sf_avc_ready())
+        req.out_features |= Z_CAP_SF_AVC_BYPASS | Z_CAP_SF_NETD_SOCKET;
     return copy_to_user(arg, &req, sizeof(req)) ? -EFAULT : 0;
 }

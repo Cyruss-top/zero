@@ -31,7 +31,7 @@
 #include "syscall.h"
 #include "touch.h"
 #include "touch_v2.h"
-#include "dfm_hwb.h"
+#include "z_hwb.h"
 #include "udp_capture.h"
 #include "file_io.h"
 #include "sf_groups.h"
@@ -93,15 +93,15 @@ static long drv_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
 
     switch (cmd) {
     case MEM_IOC_CAPABILITIES:
-        return dfm_capabilities(argp);
-    case DFM_FILE_OBSERVER_IOC_OPEN:
-        return dfm_file_observer_open(filp, argp);
-    case DFM_MODULE_IOC_EXPOSE_UNLOAD:
+        return z_capabilities(argp);
+    case Z_FILE_OBSERVER_IOC_OPEN:
+        return z_file_observer_open(filp, argp);
+    case Z_MODULE_IOC_EXPOSE_UNLOAD:
         return expose_unload_controls();
     case MEM_IOC_FUTEX_WAITERS:
-        return dfm_futex_waiters(filp, argp);
+        return z_futex_waiters(filp, argp);
     case MEM_IOC_FUTEX_VALIDATE:
-        return dfm_futex_validate(filp, argp);
+        return z_futex_validate(filp, argp);
     case UDP_IOC_BIND_FD:
         return udp_capture_bind_fd(argp);
     case UDP_IOC_READ_V2:
@@ -148,19 +148,19 @@ static long drv_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
         return mem_get_thread_stack(argp);
     case MEM_IOC_EXECUTE_PACGA:
         return mem_execute_pacga(argp);
-    case DFM_IOCTL_HWB_INFO:
-        return dfm_hwb_info(argp);
-    case DFM_IOCTL_HWB_SLOTS:
-        return dfm_hwb_slots(argp);
-    case DFM_IOCTL_HWB_SET:
-        return dfm_hwb_set(filp, argp);
-    case DFM_IOCTL_HWB_READ:
-        return dfm_hwb_read(argp);
-    case DFM_IOCTL_HWB_CLEAR:
-        return dfm_hwb_clear();
-    case DFM_IOCTL_KGSL_SYNCSOURCE_PEEK:
+    case Z_IOCTL_HWB_INFO:
+        return z_hwb_info(argp);
+    case Z_IOCTL_HWB_SLOTS:
+        return z_hwb_slots(argp);
+    case Z_IOCTL_HWB_SET:
+        return z_hwb_set(filp, argp);
+    case Z_IOCTL_HWB_READ:
+        return z_hwb_read(argp);
+    case Z_IOCTL_HWB_CLEAR:
+        return z_hwb_clear();
+    case Z_IOCTL_KGSL_SYNCSOURCE_PEEK:
         return kgsl_syncsource_peek(argp);
-    case DFM_IOCTL_KGSL_QUERY:
+    case Z_IOCTL_KGSL_QUERY:
         return kgsl_query(argp);
     case UDP_IOC_INIT:
         return udp_capture_init(argp);
@@ -168,13 +168,13 @@ static long drv_ioctl(struct file *filp, unsigned int cmd, unsigned long arg)
         return udp_capture_read(argp);
     case UDP_IOC_STOP:
         return udp_capture_stop();
-    case DFM_FILE_IOC_READ:
-        return dfm_file_read(argp);
-    case DFM_FILE_IOC_WRITE:
-        return dfm_file_write(argp);
-    case DFM_CRED_IOC_ACQUIRE_SF_GROUPS:
-        return dfm_sf_groups_acquire(argp);
-    case DFM_CPU_CLOCK_IOC_SET_TARGET:
+    case Z_FILE_IOC_READ:
+        return z_file_read(argp);
+    case Z_FILE_IOC_WRITE:
+        return z_file_write(argp);
+    case Z_CRED_IOC_ACQUIRE_SF_GROUPS:
+        return z_sf_groups_acquire(argp);
+    case Z_CPU_CLOCK_IOC_SET_TARGET:
         return syscall_cpu_clock_set_target(argp);
     default:
         return -ENOTTY;
@@ -186,8 +186,8 @@ static int drv_release(struct inode *inode, struct file *filp)
     if (filp->private_data != filp)
         return 0;
 
-    dfm_futex_release(filp);
-    dfm_hwb_release_owner(filp);
+    z_futex_release(filp);
+    z_hwb_release_owner(filp);
     udp_capture_stop();
     touch_v2_release_all();
     touch_release_all();
@@ -355,7 +355,7 @@ static int expose_unload_controls(void)
     if (busy || process_mem_in_use() || touch_v2_has_pending_events())
         ret = -EBUSY;
     else
-        ret = dfm_module_sysfs_restore_for_unload();
+        ret = z_module_sysfs_restore_for_unload();
     if (ret && !busy)
         set_install_admission(was_accepting);
     mutex_unlock(&g_unload_lock);
@@ -392,7 +392,7 @@ static void prepare_unload_workfn(struct work_struct *work)
     if (ret)
         goto done;
     g_unload_started = true;
-    ret = dfm_hwb_clear();
+    ret = z_hwb_clear();
     if (!ret)
         ret = syscall_cpu_clock_exit();
     if (!ret)
@@ -405,7 +405,7 @@ static void prepare_unload_workfn(struct work_struct *work)
         synchronize_rcu_tasks();
     }
     if (!ret)
-        dfm_sf_avc_exit();
+        z_sf_avc_exit();
 done:
     if (ret)
         pr_warn("unload preparation failed: %d\n", ret);
@@ -506,28 +506,6 @@ static int expose_unload_controls(void) { return -EOPNOTSUPP; }
 
 /* ---- module init/exit ---- */
 
-static bool __init proc_entry_exists(const char *name)
-{
-    struct path path;
-
-    if (kern_path(name, 0, &path))
-        return false;
-    path_put(&path);
-    return true;
-}
-
-static void __init remove_inte_proc_entries(void)
-{
-    /* Best-effort existence checks avoid removing already absent entries.
-     * Checking existence only looks up the path; it does not open/read it. */
-    if (proc_entry_exists("/proc/zero_ko"))
-        remove_proc_entry("zero_ko", NULL);
-    if (proc_entry_exists("/proc/zero_systbl"))
-        remove_proc_entry("zero_systbl", NULL);
-    if (proc_entry_exists("/proc/zero_status"))
-        remove_proc_entry("zero_status", NULL);
-}
-
 static int __init mod_init(void)
 {
     int ret;
@@ -540,14 +518,14 @@ static int __init mod_init(void)
         return ret;
     }
 
-    ret = dfm_file_io_init();
+    ret = z_file_io_init();
     if (ret < 0) {
         pr_err("zero_file_io_init failed: %d\n", ret);
         mem_core_exit();
         return ret;
     }
 
-    ret = dfm_sf_avc_init();
+    ret = z_sf_avc_init();
     if (ret < 0)
         /* Core clients remain usable; SF startup requires the active-probe
          * capability and reports the normal reboot-required message. */
@@ -570,8 +548,8 @@ static int __init mod_init(void)
 
     if (syscall_ret < 0 && reboot_ret < 0) {
         pr_err("no fd install entry registered\n");
-        dfm_sf_avc_exit();
-        dfm_file_io_exit();
+        z_sf_avc_exit();
+        z_file_io_exit();
         mem_core_exit();
         return reboot_ret;
     }
@@ -582,12 +560,10 @@ static int __init mod_init(void)
 
     (void)kgsl_hide_init();
 
-    remove_inte_proc_entries();
-
     /* Keep the loader-owned objects alive while sysfs is detached. Explicit
      * unload preparation restores them before releasing the lifetime pin. */
     __module_get(THIS_MODULE);
-    ret = dfm_module_sysfs_detach();
+    ret = z_module_sysfs_detach();
     if (ret)
         pr_warn("module sysfs detach unavailable: %d\n", ret);
     set_install_admission(true);
@@ -601,14 +577,14 @@ static void __exit mod_exit(void)
 {
     /* The preparation pin permits entry only after all detachable hooks
      * that can fail to restore have been drained. */
-    dfm_sf_avc_exit();
+    z_sf_avc_exit();
     kgsl_hide_exit();
     udp_capture_exit();
-    dfm_hwb_exit();
+    z_hwb_exit();
     touch_v2_release_all();
     touch_exit();
     touch_v2_exit();
-    dfm_file_io_exit();
+    z_file_io_exit();
     mem_core_exit();
     pr_info("module unloaded\n");
 }

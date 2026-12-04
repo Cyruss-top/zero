@@ -25,17 +25,17 @@
 #define TOUCH_IOC_GET_STATUS     _IOR('D', 10, struct touch_status)
 #define MEM_IOC_EXECUTE_PACGA    _IOWR('D', 12, struct mem_execute_pacga_req)
 #define MEM_IOC_GET_MODULE_PATH  _IOWR('D', 13, struct mem_get_module_path_req)
-#define DFM_IOCTL_HWB_INFO       _IOWR('D', 14, struct dfm_hwb_info_req)
-#define DFM_IOCTL_HWB_SET        _IOW('D', 15, struct dfm_hwb_set_req)
-#define DFM_IOCTL_HWB_READ       _IOWR('D', 16, struct dfm_hwb_read_req)
-#define DFM_IOCTL_HWB_CLEAR      _IO('D', 17)
-#define DFM_IOCTL_HWB_SLOTS      _IOWR('D', 22, struct dfm_hwb_slots_req)
+#define Z_IOCTL_HWB_INFO       _IOWR('D', 14, struct z_hwb_info_req)
+#define Z_IOCTL_HWB_SET        _IOW('D', 15, struct z_hwb_set_req)
+#define Z_IOCTL_HWB_READ       _IOWR('D', 16, struct z_hwb_read_req)
+#define Z_IOCTL_HWB_CLEAR      _IO('D', 17)
+#define Z_IOCTL_HWB_SLOTS      _IOWR('D', 22, struct z_hwb_slots_req)
 #define MEM_IOC_GET_THREAD_STACK _IOWR('D', 18, struct mem_get_thread_stack_req)
 #define MEM_IOC_GET_PIDS         _IOWR('D', 19, struct mem_get_pids_req)
 #define TOUCH_IOC_INIT_V2        _IO('D', 20)
 #define TOUCH_IOC_EVENT_V2       _IOW('D', 21, struct touch_event_req)
-#define DFM_IOCTL_KGSL_SYNCSOURCE_PEEK \
-    _IOWR('D', 23, struct dfm_kgsl_syncsource_peek_req)
+#define Z_IOCTL_KGSL_SYNCSOURCE_PEEK \
+    _IOWR('D', 23, struct z_kgsl_syncsource_peek_req)
 #define MEM_IOC_GET_MODULE_BASE2 _IOWR('D', 24, struct mem_get_module_base2_req)
 #define MEM_IOC_GET_THREAD_TIDS  _IOWR('D', 25, struct mem_get_thread_tids_req)
 #define UDP_IOC_INIT             _IOW('D', 26, struct udp_cap_init_req)
@@ -44,55 +44,55 @@
 #define MEM_IOC_QUERY_MAPPING    _IOWR('D', 29, struct mem_query_mapping_req)
 #define MEM_IOC_QUERY_ACCESS     _IOWR('D', 30, struct mem_query_access_req)
 #define MEM_IOC_QUERY_SIGNAL     _IOWR('D', 31, struct mem_query_signal_req)
-#define DFM_FILE_IOC_READ        _IOWR('D', 32, struct dfm_file_io_req)
-#define DFM_FILE_IOC_WRITE       _IOWR('D', 33, struct dfm_file_io_req)
-#define DFM_CRED_IOC_ACQUIRE_SF_GROUPS \
-    _IOWR('D', 34, struct dfm_sf_groups_req)
-#define DFM_IOCTL_KGSL_QUERY _IOWR('D', 35, struct dfm_kgsl_query_req)
+#define Z_FILE_IOC_READ        _IOWR('D', 32, struct z_file_io_req)
+#define Z_FILE_IOC_WRITE       _IOWR('D', 33, struct z_file_io_req)
+#define Z_CRED_IOC_ACQUIRE_SF_GROUPS \
+    _IOWR('D', 34, struct z_sf_groups_req)
+#define Z_IOCTL_KGSL_QUERY _IOWR('D', 35, struct z_kgsl_query_req)
 #define MEM_IOC_OPEN_PROCESS_MEM _IOWR('D', 36, struct mem_open_process_mem_req)
 /* This command is accepted only by the returned process-memory fd. */
 #define MEM_PROCESS_MEM_IOC_ARM _IOW('D', 37, struct mem_process_mem_arm_req)
-#define DFM_CPU_CLOCK_IOC_SET_TARGET \
-    _IOW('D', 38, struct dfm_cpu_clock_target_req)
+#define Z_CPU_CLOCK_IOC_SET_TARGET \
+    _IOW('D', 38, struct z_cpu_clock_target_req)
 
-#define MEM_IOC_FUTEX_WAITERS     _IOWR('D', 39, struct dfm_futex_waiters_req)
-#define MEM_IOC_FUTEX_VALIDATE    _IOW('D', 40, struct dfm_futex_validate_req)
+#define MEM_IOC_FUTEX_WAITERS     _IOWR('D', 39, struct z_futex_waiters_req)
+#define MEM_IOC_FUTEX_VALIDATE    _IOW('D', 40, struct z_futex_validate_req)
 #define UDP_IOC_BIND_FD           _IOWR('D', 41, struct udp_cap_bind_req)
-#define MEM_IOC_CAPABILITIES      _IOWR('D', 42, struct dfm_capabilities_req)
+#define MEM_IOC_CAPABILITIES      _IOWR('D', 42, struct z_capabilities_req)
 #define UDP_IOC_READ_V2           _IOWR('D', 44, struct udp_cap_read_v2_req)
-#define DFM_FILE_OBSERVER_IOC_OPEN _IOWR('D', 45, struct dfm_file_observer_open_req)
+#define Z_FILE_OBSERVER_IOC_OPEN _IOWR('D', 45, struct z_file_observer_open_req)
 /* Accepted only by the read-only observer fd returned by OPEN. */
-#define DFM_FILE_OBSERVER_IOC_QUERY _IOWR('D', 46, struct dfm_file_observer_query_req)
+#define Z_FILE_OBSERVER_IOC_QUERY _IOWR('D', 46, struct z_file_observer_query_req)
 /* Root-only unload request: restore sysfs, close this last driver handle,
  * then use the normal prepare_unload parameter and delete_module. */
-#define DFM_MODULE_IOC_EXPOSE_UNLOAD _IO('D', 47)
+#define Z_MODULE_IOC_EXPOSE_UNLOAD _IO('D', 47)
 
-#define DFM_CAPABILITIES_ABI_VERSION 1U
-#define DFM_CAP_FUTEX_THREADS    (1ULL << 0)
-#define DFM_CAP_UDP_SOCKET_BIND  (1ULL << 1)
-#define DFM_CAP_UDP_CAPTURE_V2   (1ULL << 2)
-#define DFM_CAP_SF_AVC_BYPASS    (1ULL << 3)
-#define DFM_CAP_FILE_OBSERVER   (1ULL << 4)
-#define DFM_CAP_SF_NETD_SOCKET  (1ULL << 5)
-#define DFM_CAP_REQUIRED (DFM_CAP_FUTEX_THREADS | DFM_CAP_UDP_SOCKET_BIND | DFM_CAP_UDP_CAPTURE_V2)
+#define Z_CAPABILITIES_ABI_VERSION 1U
+#define Z_CAP_FUTEX_THREADS    (1ULL << 0)
+#define Z_CAP_UDP_SOCKET_BIND  (1ULL << 1)
+#define Z_CAP_UDP_CAPTURE_V2   (1ULL << 2)
+#define Z_CAP_SF_AVC_BYPASS    (1ULL << 3)
+#define Z_CAP_FILE_OBSERVER   (1ULL << 4)
+#define Z_CAP_SF_NETD_SOCKET  (1ULL << 5)
+#define Z_CAP_REQUIRED (Z_CAP_FUTEX_THREADS | Z_CAP_UDP_SOCKET_BIND | Z_CAP_UDP_CAPTURE_V2)
 /* Read-only handshake. A version-0 request is rejected before any operation.
  * Features describe implemented transports, not a guarantee that every target
  * task or kernel sleep site can be sampled. Runtime errors stay explicit. */
-struct dfm_capabilities_req {
+struct z_capabilities_req {
     uint32_t abi_version;
     uint32_t out_abi_version;
     uint64_t out_features;
     uint64_t reserved[2];
 };
 
-#define DFM_FILE_OBSERVER_ABI_VERSION 1U
-#define DFM_FILE_OBSERVER_STAT 0U
-#define DFM_FILE_OBSERVER_SEEK_DATA 3U
-#define DFM_FILE_OBSERVER_SEEK_HOLE 4U
-#define DFM_FILE_OBSERVER_KIND_REGULAR 1U
-#define DFM_FILE_OBSERVER_KIND_DMA_BUF 2U
+#define Z_FILE_OBSERVER_ABI_VERSION 1U
+#define Z_FILE_OBSERVER_STAT 0U
+#define Z_FILE_OBSERVER_SEEK_DATA 3U
+#define Z_FILE_OBSERVER_SEEK_HOLE 4U
+#define Z_FILE_OBSERVER_KIND_REGULAR 1U
+#define Z_FILE_OBSERVER_KIND_DMA_BUF 2U
 
-struct dfm_file_observer_open_req {
+struct z_file_observer_open_req {
     uint32_t version;
     int32_t pid, tid, out_fd;
     uint64_t reserved[2];
@@ -101,7 +101,7 @@ struct dfm_file_observer_open_req {
 /* Offsets are signed. A transport failure is an ioctl error. A successful
  * observation of a native syscall failure returns a positive out_errno.
  * Identity is local to the observer and shared by dup aliases. */
-struct dfm_file_observer_query_req {
+struct z_file_observer_query_req {
     uint32_t version, target_fd, op, reserved0;
     int64_t offset;
     uint64_t out_identity;
@@ -111,20 +111,20 @@ struct dfm_file_observer_query_req {
     uint64_t reserved[2];
 };
 
-#define DFM_FUTEX_ABI_VERSION 1U
-#define DFM_FUTEX_MAX_THREADS 64U
-#define DFM_FUTEX_WAIT 0U
-#define DFM_FUTEX_WAKE 1U
-#define DFM_FUTEX_WAIT_BITSET 9U
-#define DFM_FUTEX_WAKE_BITSET 10U
-#define DFM_FUTEX_PRIVATE_FLAG 128U
-#define DFM_FUTEX_BITSET_MATCH_ANY 0xffffffffU
+#define Z_FUTEX_ABI_VERSION 1U
+#define Z_FUTEX_MAX_THREADS 64U
+#define Z_FUTEX_WAIT 0U
+#define Z_FUTEX_WAKE 1U
+#define Z_FUTEX_WAIT_BITSET 9U
+#define Z_FUTEX_WAKE_BITSET 10U
+#define Z_FUTEX_PRIVATE_FLAG 128U
+#define Z_FUTEX_BITSET_MATCH_ANY 0xffffffffU
 
 /* An observed AArch64 waiter, never a stopped or modified target thread.
  * All registers and TLS come from one stable inactive interval. context_id
  * names an opaque file-owned pinned task/mm session, not a kernel address.
  * Validation must succeed before an emulated result using it is published. */
-struct dfm_futex_thread {
+struct z_futex_thread {
     uint64_t x[31], sp, pc, tls, tpidrro;
     uint8_t v[32][16];
     uint32_t pstate, fpcr, fpsr;
@@ -132,7 +132,7 @@ struct dfm_futex_thread {
     uint32_t reserved;
     uint64_t syscall_nr, args[6], identity, sequence, context_id;
 };
-struct dfm_futex_waiters_req {
+struct z_futex_waiters_req {
     uint32_t version;
     int32_t pid;
     uint64_t address;
@@ -141,7 +141,7 @@ struct dfm_futex_waiters_req {
     uint32_t capacity, out_count;
     uint64_t reserved[2];
 };
-struct dfm_futex_validate_req {
+struct z_futex_validate_req {
     uint32_t version;
     int32_t pid;
     uint64_t snapshot;
@@ -177,7 +177,7 @@ struct udp_cap_read_v2_req {
  * Configuration outlives the fd and binds the process instance, not its PID
  * number. Repeating the same target is idempotent. Observers must discard
  * their sampling baseline when this mapping is enabled or disabled. */
-struct dfm_cpu_clock_target_req {
+struct z_cpu_clock_target_req {
     int32_t pid;
 };
 
@@ -212,14 +212,14 @@ struct mem_process_mem_arm_req {
     uint64_t delta_addr;
 };
 
-#define DFM_FILE_PATH_MAX    256U
-#define DFM_FILE_IO_MAX      (4U * 1024U * 1024U)
-#define DFM_FILE_WRITE_CREATE   (1U << 0)
-#define DFM_FILE_WRITE_TRUNCATE (1U << 1)
-#define DFM_SF_GROUPS_ABI_VERSION 1U
-#define DFM_SF_GROUP_INPUT        (1U << 0)
-#define DFM_SF_GROUP_INET         (1U << 1)
-#define DFM_SF_GROUP_REQUIRED     (DFM_SF_GROUP_INPUT | DFM_SF_GROUP_INET)
+#define Z_FILE_PATH_MAX    256U
+#define Z_FILE_IO_MAX      (4U * 1024U * 1024U)
+#define Z_FILE_WRITE_CREATE   (1U << 0)
+#define Z_FILE_WRITE_TRUNCATE (1U << 1)
+#define Z_SF_GROUPS_ABI_VERSION 1U
+#define Z_SF_GROUP_INPUT        (1U << 0)
+#define Z_SF_GROUP_INET         (1U << 1)
+#define Z_SF_GROUP_REQUIRED     (Z_SF_GROUP_INPUT | Z_SF_GROUP_INET)
 
 #define MEM_MAPPING_F_READ       (1U << 0)
 #define MEM_MAPPING_F_WRITE      (1U << 1)
@@ -281,47 +281,47 @@ struct mem_query_signal_req {
     int32_t out_tgid;
 };
 
-#define DFM_HWB_MAX_POINTS  16U
-#define DFM_HWB_MAX_RECORDS 64U
+#define Z_HWB_MAX_POINTS  16U
+#define Z_HWB_MAX_RECORDS 64U
 #define MEM_GET_PIDS_MAX     64U
 #define MEM_GET_THREAD_TIDS_MAX 64U
 #define MEM_THREAD_TID_F_ON_CPU  (1U << 0)
 #define MEM_THREAD_TID_F_RUNNING (1U << 1)
 
-#define DFM_KGSL_SYNCSOURCE_PEEK_ABI_VERSION 1U
-#define DFM_KGSL_SYNCSOURCE_BACKEND_IDR_RCU  1U
+#define Z_KGSL_SYNCSOURCE_PEEK_ABI_VERSION 1U
+#define Z_KGSL_SYNCSOURCE_BACKEND_IDR_RCU  1U
 
-#define DFM_HWB_TYPE_R  1U
-#define DFM_HWB_TYPE_W  2U
-#define DFM_HWB_TYPE_RW (DFM_HWB_TYPE_R | DFM_HWB_TYPE_W)
-#define DFM_HWB_TYPE_X  4U
+#define Z_HWB_TYPE_R  1U
+#define Z_HWB_TYPE_W  2U
+#define Z_HWB_TYPE_RW (Z_HWB_TYPE_R | Z_HWB_TYPE_W)
+#define Z_HWB_TYPE_X  4U
 
-#define DFM_HWB_SNAPSHOT_ACTIVE         (1U << 0)
-#define DFM_HWB_SNAPSHOT_TARGET_MISSING (1U << 1)
+#define Z_HWB_SNAPSHOT_ACTIVE         (1U << 0)
+#define Z_HWB_SNAPSHOT_TARGET_MISSING (1U << 1)
 
-#define DFM_HWB_MAX_HW_SLOTS 16U
-#define DFM_HWB_MAX_SLOT_EVENTS (DFM_HWB_MAX_HW_SLOTS * 2U)
+#define Z_HWB_MAX_HW_SLOTS 16U
+#define Z_HWB_MAX_SLOT_EVENTS (Z_HWB_MAX_HW_SLOTS * 2U)
 
-#define DFM_HWB_SLOTS_F_PERF_CONTEXT   (1U << 0)
-#define DFM_HWB_SLOTS_F_REGS_VALID     (1U << 1)
-#define DFM_HWB_SLOTS_F_TARGET_RUNNING (1U << 2)
-#define DFM_HWB_SLOTS_F_TRUNCATED      (1U << 3)
+#define Z_HWB_SLOTS_F_PERF_CONTEXT   (1U << 0)
+#define Z_HWB_SLOTS_F_REGS_VALID     (1U << 1)
+#define Z_HWB_SLOTS_F_TARGET_RUNNING (1U << 2)
+#define Z_HWB_SLOTS_F_TRUNCATED      (1U << 3)
 
-#define DFM_HWB_SLOT_F_VALID    (1U << 0)
-#define DFM_HWB_SLOT_F_OCCUPIED (1U << 1)
-#define DFM_HWB_SLOT_F_ENABLED  (1U << 2)
-#define DFM_HWB_SLOT_F_PERF     (1U << 3)
-#define DFM_HWB_SLOT_F_PTRACE   (1U << 4)
-#define DFM_HWB_SLOT_F_DFM      (1U << 5)
+#define Z_HWB_SLOT_F_VALID    (1U << 0)
+#define Z_HWB_SLOT_F_OCCUPIED (1U << 1)
+#define Z_HWB_SLOT_F_ENABLED  (1U << 2)
+#define Z_HWB_SLOT_F_PERF     (1U << 3)
+#define Z_HWB_SLOT_F_PTRACE   (1U << 4)
+#define Z_HWB_SLOT_F_ZERO      (1U << 5)
 
-#define DFM_HWB_EVENT_F_ENABLED   (1U << 0)
-#define DFM_HWB_EVENT_F_ACTIVE    (1U << 1)
-#define DFM_HWB_EVENT_F_PINNED    (1U << 2)
-#define DFM_HWB_EVENT_F_EXCLUSIVE (1U << 3)
-#define DFM_HWB_EVENT_F_PTRACE    (1U << 4)
-#define DFM_HWB_EVENT_F_INHERITED (1U << 5)
+#define Z_HWB_EVENT_F_ENABLED   (1U << 0)
+#define Z_HWB_EVENT_F_ACTIVE    (1U << 1)
+#define Z_HWB_EVENT_F_PINNED    (1U << 2)
+#define Z_HWB_EVENT_F_EXCLUSIVE (1U << 3)
+#define Z_HWB_EVENT_F_PTRACE    (1U << 4)
+#define Z_HWB_EVENT_F_INHERITED (1U << 5)
 
-#define DFM_HWB_SLOT_NONE 0xFFFFFFFFU
+#define Z_HWB_SLOT_NONE 0xFFFFFFFFU
 
 struct mem_get_pid_req {
     char name[256];
@@ -467,7 +467,7 @@ struct mem_execute_pacga_req {
  * The query never calls a KGSL ioctl and never inserts/removes an ID.  It
  * observes the caller-owned kgsl_fd's process-private syncsource IDR under RCU
  * and returns the lowest free ID >= min_id. This legacy command accepts only
- * a caller-owned fd. New clients use DFM_IOCTL_KGSL_QUERY with a target PID/FD.
+ * a caller-owned fd. New clients use Z_IOCTL_KGSL_QUERY with a target PID/FD.
  * min_id exists
  * so user space can overlay IDs that it simulated locally without modifying
  * the target IDR.  Passing min_id=1 asks the literal "what would CREATE choose
@@ -477,10 +477,10 @@ struct mem_execute_pacga_req {
  * the IDR immediately after the snapshot.  Fixed-width fields keep the ioctl
  * encoding identical for native and compat callers.  flags and reserved must
  * be zero on input.  On a failed peek, reserved[0] may return a
- * DFM_KGSL_SYNCSOURCE_PEEK_FAIL_* stage so user space can tell symbol
+ * Z_KGSL_SYNCSOURCE_PEEK_FAIL_* stage so user space can tell symbol
  * lookup apart from a CFI/PLT layout miss without guessing an ID.
  */
-struct dfm_kgsl_syncsource_peek_req {
+struct z_kgsl_syncsource_peek_req {
     int      kgsl_fd;
     uint32_t min_id;
     uint32_t flags;
@@ -490,16 +490,16 @@ struct dfm_kgsl_syncsource_peek_req {
     uint32_t reserved[2];
 };
 
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_FILE_IDENTITY   1U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_NOT_KGSL_FILE   2U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_RUNTIME_SYMBOLS 3U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_CREATE_LAYOUT   4U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_DESTROY_LAYOUT  5U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_LAYOUT_MISMATCH 6U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_LAYOUT_OFFSETS  7U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_PROCESS_PRIV    8U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_LIVE_IDR        9U
-#define DFM_KGSL_SYNCSOURCE_PEEK_FAIL_LOWEST_FREE     10U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_FILE_IDENTITY   1U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_NOT_KGSL_FILE   2U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_RUNTIME_SYMBOLS 3U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_CREATE_LAYOUT   4U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_DESTROY_LAYOUT  5U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_LAYOUT_MISMATCH 6U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_LAYOUT_OFFSETS  7U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_PROCESS_PRIV    8U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_LIVE_IDR        9U
+#define Z_KGSL_SYNCSOURCE_PEEK_FAIL_LOWEST_FREE     10U
 
 /* Target queries never install/open a target fd in the caller. File/object
  * references are temporary; no KGSL CREATE/DESTROY/SET_INFO is dispatched.
@@ -513,22 +513,22 @@ struct dfm_kgsl_syncsource_peek_req {
  * All unused inputs, flags and reserved fields must be zero. No fallback to
  * the legacy caller-fd command is permitted when this ABI is unavailable.
  */
-#define DFM_KGSL_QUERY_ABI_VERSION 1U
-#define DFM_KGSL_QUERY_VALIDATE_FD 1U
-#define DFM_KGSL_QUERY_SYNCSOURCE_PEEK 2U
-#define DFM_KGSL_QUERY_GPUOBJ_INFO 3U
-#define DFM_KGSL_QUERY_MAX_EXCLUDED_IDS 4096U
-#define DFM_KGSL_QUERY_BACKEND_FILE 1U
-#define DFM_KGSL_QUERY_BACKEND_IDR_RCU 2U
-#define DFM_KGSL_QUERY_BACKEND_NATIVE_INFO 3U
+#define Z_KGSL_QUERY_ABI_VERSION 1U
+#define Z_KGSL_QUERY_VALIDATE_FD 1U
+#define Z_KGSL_QUERY_SYNCSOURCE_PEEK 2U
+#define Z_KGSL_QUERY_GPUOBJ_INFO 3U
+#define Z_KGSL_QUERY_MAX_EXCLUDED_IDS 4096U
+#define Z_KGSL_QUERY_BACKEND_FILE 1U
+#define Z_KGSL_QUERY_BACKEND_IDR_RCU 2U
+#define Z_KGSL_QUERY_BACKEND_NATIVE_INFO 3U
 /* 1..10 retain the legacy syncsource layout diagnostic meanings. */
-#define DFM_KGSL_QUERY_FAIL_TASK 101U
-#define DFM_KGSL_QUERY_FAIL_ACCESS 102U
-#define DFM_KGSL_QUERY_FAIL_FD 103U
-#define DFM_KGSL_QUERY_FAIL_INFO_SYMBOL 104U
-#define DFM_KGSL_QUERY_FAIL_INFO_RESULT 105U
+#define Z_KGSL_QUERY_FAIL_TASK 101U
+#define Z_KGSL_QUERY_FAIL_ACCESS 102U
+#define Z_KGSL_QUERY_FAIL_FD 103U
+#define Z_KGSL_QUERY_FAIL_INFO_SYMBOL 104U
+#define Z_KGSL_QUERY_FAIL_INFO_RESULT 105U
 
-struct dfm_kgsl_gpuobj_info {
+struct z_kgsl_gpuobj_info {
     uint64_t gpuaddr;
     uint64_t flags;
     uint64_t size;
@@ -538,7 +538,7 @@ struct dfm_kgsl_gpuobj_info {
     uint32_t padding;
 };
 
-struct dfm_kgsl_query_req {
+struct z_kgsl_query_req {
     uint32_t abi_version;
     uint32_t op;
     int32_t  pid;
@@ -552,11 +552,11 @@ struct dfm_kgsl_query_req {
     uint32_t out_backend;
     int32_t  out_errno;
     uint32_t out_fail_stage;
-    struct dfm_kgsl_gpuobj_info out_info;
+    struct z_kgsl_gpuobj_info out_info;
     uint64_t reserved[2];
 };
 
-struct dfm_hwb_info_req {
+struct z_hwb_info_req {
     uint32_t num_brps;
     uint32_t num_wrps;
     uint32_t max_points;
@@ -565,12 +565,12 @@ struct dfm_hwb_info_req {
 
 /*
  * Read-only diagnostic view of a target's hardware-breakpoint resources.
- * The register arrays are valid only when DFM_HWB_SLOTS_F_REGS_VALID is set;
+ * The register arrays are valid only when Z_HWB_SLOTS_F_REGS_VALID is set;
  * a sleeping or migrated target has no target-specific debug registers on a
  * CPU that can be sampled synchronously.  perf_events describes the target's
  * configured PERF_TYPE_BREAKPOINT events even in that case.
  */
-struct dfm_hwb_slot_state {
+struct z_hwb_slot_state {
     uint32_t flags;
     uint32_t type;
     uint64_t addr;
@@ -578,7 +578,7 @@ struct dfm_hwb_slot_state {
     uint64_t event_id;
 };
 
-struct dfm_hwb_perf_event_state {
+struct z_hwb_perf_event_state {
     uint32_t flags;
     uint32_t type;
     uint32_t len;
@@ -593,7 +593,7 @@ struct dfm_hwb_perf_event_state {
     uint64_t event_id;
 };
 
-struct dfm_hwb_slots_req {
+struct z_hwb_slots_req {
     int      target_tid;
     int      task_cpu;
     int      observed_cpu;
@@ -611,25 +611,25 @@ struct dfm_hwb_slots_req {
     uint32_t active_perf_brp_count;
     uint32_t active_perf_wrp_count;
     uint32_t reserved[2];
-    struct dfm_hwb_slot_state brps[DFM_HWB_MAX_HW_SLOTS];
-    struct dfm_hwb_slot_state wrps[DFM_HWB_MAX_HW_SLOTS];
-    struct dfm_hwb_perf_event_state perf_events[DFM_HWB_MAX_SLOT_EVENTS];
+    struct z_hwb_slot_state brps[Z_HWB_MAX_HW_SLOTS];
+    struct z_hwb_slot_state wrps[Z_HWB_MAX_HW_SLOTS];
+    struct z_hwb_perf_event_state perf_events[Z_HWB_MAX_SLOT_EVENTS];
 };
 
-struct dfm_hwb_point_req {
+struct z_hwb_point_req {
     uint32_t type;
     uint32_t len;
     uint64_t addr;
 };
 
-struct dfm_hwb_set_req {
+struct z_hwb_set_req {
     int      target_tid;
     uint32_t point_count;
     uint32_t reserved;
-    struct dfm_hwb_point_req points[DFM_HWB_MAX_POINTS];
+    struct z_hwb_point_req points[Z_HWB_MAX_POINTS];
 };
 
-struct dfm_hwb_record {
+struct z_hwb_record {
     uint32_t point_index;
     uint32_t type;
     uint64_t hit_count;
@@ -646,26 +646,26 @@ struct dfm_hwb_record {
     uint64_t q[32][2];
 };
 
-struct dfm_hwb_point_snapshot {
+struct z_hwb_point_snapshot {
     uint32_t type;
     uint32_t len;
     uint32_t record_count;
     uint32_t reserved;
     uint64_t addr;
     uint64_t overflow_count;
-    struct dfm_hwb_record records[DFM_HWB_MAX_RECORDS];
+    struct z_hwb_record records[Z_HWB_MAX_RECORDS];
 };
 
-struct dfm_hwb_snapshot {
+struct z_hwb_snapshot {
     int      target_tid;
     uint32_t flags;
     uint32_t point_count;
     uint32_t reserved;
     uint64_t total_hits;
-    struct dfm_hwb_point_snapshot points[DFM_HWB_MAX_POINTS];
+    struct z_hwb_point_snapshot points[Z_HWB_MAX_POINTS];
 };
 
-struct dfm_hwb_read_req {
+struct z_hwb_read_req {
     uint64_t buf;
     uint64_t buf_size;
     uint64_t out_size;
@@ -677,18 +677,18 @@ struct dfm_hwb_read_req {
  * accepts /data/adb/model/<single-leaf>; WRITE never does. Final symlinks are
  * rejected, and the fixed model path must be a directory. Its owner and
  * permission bits (including 0777) are not additional proxy restrictions.
- * Each ioctl is capped at DFM_FILE_IO_MAX bytes; write-created files use 0600.
+ * Each ioctl is capped at Z_FILE_IO_MAX bytes; write-created files use 0600.
  *
  * READ returns short success at EOF.  WRITE succeeds only after the entire
  * buffer has been written.  out_file_size is sampled while the file is open. */
-struct dfm_file_io_req {
-    char     path[DFM_FILE_PATH_MAX];
+struct z_file_io_req {
+    char     path[Z_FILE_PATH_MAX];
     uint64_t buf;            /* userland buffer pointer */
     uint64_t size;           /* requested byte count */
     uint64_t offset;         /* absolute file offset */
     uint64_t out_size;       /* bytes transferred */
     uint64_t out_file_size;  /* regular-file size after the operation */
-    uint32_t flags;          /* DFM_FILE_WRITE_*; must be zero for READ */
+    uint32_t flags;          /* Z_FILE_WRITE_*; must be zero for READ */
     uint32_t reserved;
 };
 
@@ -705,11 +705,11 @@ struct dfm_file_io_req {
  * caller inherit the updated group list; unrelated SurfaceFlinger threads are
  * untouched. The command is idempotent and reports which groups were already
  * present versus newly added. */
-struct dfm_sf_groups_req {
-    uint32_t abi_version;     /* must be DFM_SF_GROUPS_ABI_VERSION */
+struct z_sf_groups_req {
+    uint32_t abi_version;     /* must be Z_SF_GROUPS_ABI_VERSION */
     uint32_t reserved;        /* must be zero */
-    uint32_t out_present;     /* DFM_SF_GROUP_* after the operation */
-    uint32_t out_added;       /* DFM_SF_GROUP_* added by this call */
+    uint32_t out_present;     /* Z_SF_GROUP_* after the operation */
+    uint32_t out_added;       /* Z_SF_GROUP_* added by this call */
     uint32_t out_group_count; /* caller's supplementary-group count after */
     uint32_t out_reserved[3];
 };

@@ -31,15 +31,15 @@ static struct kretprobe sf_probe;
  * AVC declaration at build time as well, so a backport cannot silently use
  * the wrong SID registers. Only the source and target SIDs are read. */
 #if LINUX_VERSION_CODE < KERNEL_VERSION(6, 4, 0)
-#define DFM_AVC_SSID_REG 1
-typedef int (*dfm_avc_noaudit_t)(struct selinux_state *, u32, u32, u16,
+#define Z_AVC_SSID_REG 1
+typedef int (*z_avc_noaudit_t)(struct selinux_state *, u32, u32, u16,
                                u32, unsigned int, struct av_decision *);
 #else
-#define DFM_AVC_SSID_REG 0
-typedef int (*dfm_avc_noaudit_t)(u32, u32, u16, u32, unsigned int,
+#define Z_AVC_SSID_REG 0
+typedef int (*z_avc_noaudit_t)(u32, u32, u16, u32, unsigned int,
                                struct av_decision *);
 #endif
-static_assert(__same_type(typeof(&avc_has_perm_noaudit), dfm_avc_noaudit_t),
+static_assert(__same_type(typeof(&avc_has_perm_noaudit), z_avc_noaudit_t),
               "Unsupported SELinux AVC argument layout");
 
 /* Resolve and verify the exact context in sleepable module-init context.
@@ -92,7 +92,7 @@ static int sf_avc_enter(struct kretprobe_instance *instance, struct pt_regs *reg
 {
     const u32 sid = READ_ONCE(sf_sid);
     const u32 network_sid = READ_ONCE(netd_sid);
-    const u32 source = (u32)regs->regs[DFM_AVC_SSID_REG];
+    const u32 source = (u32)regs->regs[Z_AVC_SSID_REG];
 
     /* Match the AVC subject, not current->comm/current credentials or tsid:
      * socket/file subjects may differ from the currently executing task. */
@@ -102,7 +102,7 @@ static int sf_avc_enter(struct kretprobe_instance *instance, struct pt_regs *reg
      * The explicitly supported reverse direction covers every AVC class
      * and permission, but only the exact netd source and SF target pair. */
     return sid && network_sid && source == network_sid &&
-           (u32)regs->regs[DFM_AVC_SSID_REG + 1] == sid ? 0 : 1;
+           (u32)regs->regs[Z_AVC_SSID_REG + 1] == sid ? 0 : 1;
 }
 NOKPROBE_SYMBOL(sf_avc_enter);
 
@@ -117,7 +117,7 @@ static int sf_avc_return(struct kretprobe_instance *instance, struct pt_regs *re
 }
 NOKPROBE_SYMBOL(sf_avc_return);
 
-int dfm_sf_avc_init(void)
+int z_sf_avc_init(void)
 {
     u32 sid = 0;
     u32 network_sid = 0;
@@ -158,7 +158,7 @@ int dfm_sf_avc_init(void)
     return 0;
 }
 
-void dfm_sf_avc_exit(void)
+void z_sf_avc_exit(void)
 {
     if (!sf_registered)
         return;
@@ -171,17 +171,17 @@ void dfm_sf_avc_exit(void)
     WRITE_ONCE(netd_sid, 0);
 }
 
-bool dfm_sf_avc_ready(void)
+bool z_sf_avc_ready(void)
 {
     return READ_ONCE(sf_registered);
 }
 #else
-int dfm_sf_avc_init(void)
+int z_sf_avc_init(void)
 {
     pr_err("SELinux and return probes are required\n");
     return -EOPNOTSUPP;
 }
 
-void dfm_sf_avc_exit(void) {}
-bool dfm_sf_avc_ready(void) { return false; }
+void z_sf_avc_exit(void) {}
+bool z_sf_avc_ready(void) { return false; }
 #endif

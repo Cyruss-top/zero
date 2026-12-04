@@ -15,21 +15,21 @@ static DEFINE_MUTEX(module_sysfs_lock);
 static bool module_sysfs_detached;
 
 /* kernel/params.c keeps this prefix in module_kobject.mp on the supported KMIs. */
-struct dfm_module_param_attrs {
+struct z_module_param_attrs {
     unsigned int num;
     struct attribute_group group;
 };
 
 #ifdef CONFIG_KALLSYMS
 static struct kobject *module_notes_dir;
-struct dfm_module_notes_attrs {
+struct z_module_notes_attrs {
     struct kobject *dir;
     unsigned int count;
     struct bin_attribute attrs[];
 };
 #endif
 
-int dfm_module_sysfs_detach(void)
+int z_module_sysfs_detach(void)
 {
     struct module *mod = THIS_MODULE;
     struct kobject *kobj = &mod->mkobj.kobj;
@@ -74,7 +74,7 @@ static int restore_child(struct kobject *child, struct kobject *parent)
 
 static int restore_parameters(struct module *mod, struct kobject *kobj)
 {
-    const struct dfm_module_param_attrs *params = (const void *)mod->mkobj.mp;
+    const struct z_module_param_attrs *params = (const void *)mod->mkobj.mp;
 
     if (!params)
         return 0;
@@ -87,7 +87,7 @@ static int restore_parameters(struct module *mod, struct kobject *kobj)
 #ifdef CONFIG_KALLSYMS
 static int restore_notes(struct module *mod, struct kobject *kobj)
 {
-    const struct dfm_module_notes_attrs *notes;
+    const struct z_module_notes_attrs *notes;
     unsigned int i;
     int ret;
 
@@ -110,7 +110,7 @@ static int restore_notes(struct module *mod, struct kobject *kobj)
 }
 #endif
 
-int dfm_module_sysfs_restore_for_unload(void)
+int z_module_sysfs_restore_for_unload(void)
 {
     struct module *mod = THIS_MODULE;
     struct kobject *kobj = &mod->mkobj.kobj;
@@ -157,6 +157,6 @@ out:
     return ret;
 }
 #else
-int dfm_module_sysfs_detach(void) { return -EOPNOTSUPP; }
-int dfm_module_sysfs_restore_for_unload(void) { return -EOPNOTSUPP; }
+int z_module_sysfs_detach(void) { return -EOPNOTSUPP; }
+int z_module_sysfs_restore_for_unload(void) { return -EOPNOTSUPP; }
 #endif

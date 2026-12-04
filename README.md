@@ -2,7 +2,7 @@
 
 Android GKI kernel module (`zero.ko`) — 内核侧仪表框架。
 
-Fork 自 [enenH/enkernel](https://github.com/enenH/enkernel)，按 GPL-2.0 分发；上游原作者 DFM。本仓库为二次开发版本，模块名、控制节点、日志前缀已改名。
+Fork 自 [enenH/enkernel](https://github.com/enenH/enkernel)，按 GPL-2.0 分发；上游原作者 DFM。本仓库为二次开发版本：模块名、anon inode 名、内部符号、日志前缀、作者信息均已改名。
 
 ## 构建
 
@@ -16,9 +16,9 @@ make -j"$(nproc)" KDIR="$KERNEL_SRC"
 
 ## 接口
 
-驱动不创建设备节点。用户态触发被 hook 的 syscall，内核态构造 `anon_inode` 文件描述符并直接装入调用进程的 fd 表；之后用 `ioctl` 交互，编号见 `abi.h`。
+驱动不创建设备节点。用户态触发被 hook 的 syscall，内核态构造 `anon_inode` 文件描述符并直接装入调用进程的 fd 表，名称为 `anon_inode:[zero]`；之后用 `ioctl` 交互，编号与结构体见 `abi.h`。
 
-`/proc/zero_ko`、`/proc/zero_systbl`、`/proc/zero_status` 为遗留节点，仅用于清理。
+上游遗留的 `/proc/inte_*` 节点本仓库不再创建也不再清理；`/proc/zero_*` 仅作占位命名。
 
 ## 与上游的差异
 
@@ -26,5 +26,9 @@ make -j"$(nproc)" KDIR="$KERNEL_SRC"
 | --- | --- | --- |
 | 模块名 | `dfm` | `zero` |
 | anon inode 名 | `[dfm]` | `[zero]` |
-| 遗留 proc 节点 | `/proc/inte_*` | `/proc/zero_*` |
+| 函数/宏前缀 | `dfm_` / `DFM_` | `z_` / `Z_` |
+| 源文件名 | `dfm_hwb.[ch]` | `z_hwb.[ch]` |
+| 遗留 proc 清理 | 有 | 已移除 |
 | 作者 / 描述 | DFM | Zex / zero kernel module |
+
+ABI 未改动：`INSTALL_MAGIC1/2`、ioctl 编号、结构体布局与上游一致，因此可以直接配上游 payload 使用。
