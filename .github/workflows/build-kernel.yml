@@ -78,7 +78,7 @@ jobs:
       - name: Upload kernel artifact
         uses: actions/upload-artifact@v4
         with:
-          name: dfm-kernel-${{ matrix.kmi }}
+          name: zero-kernel-${{ matrix.kmi }}
           path: |
             out/dfm-${{ matrix.kmi }}.ko
             out/dfm-${{ matrix.kmi }}.ko.sha256
@@ -86,7 +86,7 @@ jobs:
           retention-days: 30
 
   package:
-    name: Package and publish kernel modules
+    name: Package and publish releases
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -96,7 +96,7 @@ jobs:
       - name: Download kernel modules
         uses: actions/download-artifact@v4
         with:
-          pattern: dfm-kernel-*
+          pattern: zero-kernel-*
           merge-multiple: true
           path: out/modules
 
@@ -130,7 +130,7 @@ jobs:
         if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: dfm-kernel-modules
+          name: zero-kernel-modules
           path: |
             out/*.ko.zip
             out/*.ko.zip.sha256
@@ -144,15 +144,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          release_name="$(date -u '+%Y-%m-%d %H:%M:%S UTC')"
+          release_name="zero build $(date -u '+%Y-%m-%d %H:%M:%S UTC')"
           # Include the run and attempt so same-day builds and retries cannot collide.
-          release_tag="$(date -u -d "$release_name" '+%Y-%m-%d-%H%M%S')-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          release_tag="zero-$(date -u '+%Y-%m-%d-%H%M%S')-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           release_id="$(
             gh api --method POST "repos/$GITHUB_REPOSITORY/releases" \
               -f tag_name="$release_tag" \
               -f target_commitish="$GITHUB_SHA" \
               -f name="$release_name" \
-              -f body="Built from ${GITHUB_SHA}. Workflow: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." \
+              -f body="zero kernel modules for every supported KMI, built from ${GITHUB_SHA}. Each .ko.zip carries a .sha256. Workflow: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}." \
               -F draft=true \
               --jq '.id'
           )"
